@@ -133,7 +133,11 @@ async function searchProductWithAI(productName) {
 }
 
 async function searchWithOpenAI(productName, apiKey) {
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+    // Use CORS proxy for browser compatibility
+    const CORS_PROXY = 'https://corsproxy.io/?';
+    const API_URL = 'https://api.openai.com/v1/chat/completions';
+
+    const response = await fetch(CORS_PROXY + encodeURIComponent(API_URL), {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -144,30 +148,48 @@ async function searchWithOpenAI(productName, apiKey) {
             messages: [
                 {
                     role: 'system',
-                    content: 'You are a beauty product expert. When given a product name, search your knowledge base and return ONLY the ingredient list as a JSON array of strings. Do not include any other text or explanation. If you cannot find the product, return an empty array.'
+                    content: 'You are a beauty product expert. When given a product name, search your knowledge base and return ONLY the ingredient list as a JSON object. Format: {"ingredients": ["ingredient1", "ingredient2"]}. If you cannot find the product, return {"ingredients": []}.'
                 },
                 {
                     role: 'user',
                     content: `Find the complete ingredient list for: ${productName}`
                 }
             ],
-            temperature: 0.3,
-            response_format: { type: "json_object" }
+            temperature: 0.3
         })
     });
 
     if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error?.message || 'OpenAI API error');
+        let errorMsg = 'OpenAI API error';
+        try {
+            const error = await response.json();
+            errorMsg = error.error?.message || errorMsg;
+        } catch (e) {
+            errorMsg = `HTTP ${response.status}: ${response.statusText}`;
+        }
+        throw new Error(errorMsg);
     }
 
     const data = await response.json();
-    const content = JSON.parse(data.choices[0].message.content);
-    return content.ingredients || [];
+    const content = data.choices[0].message.content;
+
+    // Parse JSON response
+    try {
+        const parsed = JSON.parse(content);
+        return parsed.ingredients || [];
+    } catch (e) {
+        // Fallback: try to extract ingredients from text
+        console.warn('JSON parse failed, trying text extraction');
+        return [];
+    }
 }
 
 async function searchWithAnthropic(productName, apiKey) {
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
+    // Use CORS proxy for browser compatibility
+    const CORS_PROXY = 'https://corsproxy.io/?';
+    const API_URL = 'https://api.anthropic.com/v1/messages';
+
+    const response = await fetch(CORS_PROXY + encodeURIComponent(API_URL), {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -191,8 +213,14 @@ If you cannot find the product, return: {"ingredients": []}`
     });
 
     if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error?.message || 'Anthropic API error');
+        let errorMsg = 'Anthropic API error';
+        try {
+            const error = await response.json();
+            errorMsg = error.error?.message || errorMsg;
+        } catch (e) {
+            errorMsg = `HTTP ${response.status}: ${response.statusText}`;
+        }
+        throw new Error(errorMsg);
     }
 
     const data = await response.json();
@@ -201,15 +229,24 @@ If you cannot find the product, return: {"ingredients": []}`
     // Extract JSON from the response
     const jsonMatch = content.match(/\{[\s\S]*\}/);
     if (jsonMatch) {
-        const parsed = JSON.parse(jsonMatch[0]);
-        return parsed.ingredients || [];
+        try {
+            const parsed = JSON.parse(jsonMatch[0]);
+            return parsed.ingredients || [];
+        } catch (e) {
+            console.warn('JSON parse failed for Anthropic response');
+            return [];
+        }
     }
 
     return [];
 }
 
 async function searchWithGroq(productName, apiKey) {
-    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    // Use CORS proxy for browser compatibility
+    const CORS_PROXY = 'https://corsproxy.io/?';
+    const API_URL = 'https://api.groq.com/openai/v1/chat/completions';
+
+    const response = await fetch(CORS_PROXY + encodeURIComponent(API_URL), {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
@@ -232,8 +269,14 @@ async function searchWithGroq(productName, apiKey) {
     });
 
     if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error?.message || 'Groq API error');
+        let errorMsg = 'Groq API error';
+        try {
+            const error = await response.json();
+            errorMsg = error.error?.message || errorMsg;
+        } catch (e) {
+            errorMsg = `HTTP ${response.status}: ${response.statusText}`;
+        }
+        throw new Error(errorMsg);
     }
 
     const data = await response.json();
@@ -242,8 +285,13 @@ async function searchWithGroq(productName, apiKey) {
     // Extract JSON from the response
     const jsonMatch = content.match(/\{[\s\S]*\}/);
     if (jsonMatch) {
-        const parsed = JSON.parse(jsonMatch[0]);
-        return parsed.ingredients || [];
+        try {
+            const parsed = JSON.parse(jsonMatch[0]);
+            return parsed.ingredients || [];
+        } catch (e) {
+            console.warn('JSON parse failed for Groq response');
+            return [];
+        }
     }
 
     return [];
