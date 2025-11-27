@@ -94,50 +94,110 @@ async function searchProductWithAI(productName) {
         return;
     }
 
-    const config = getAPIConfig();
-    if (!config) {
-        alert('Please configure your API key first! Click "API Configuration" above.');
-        return;
-    }
+    // Check if demo mode is enabled
+    const demoMode = document.getElementById('demoModeToggle').checked;
 
-    showStatus(`🔍 Searching for "${productName}" with AI...`, 'loading');
+    if (demoMode) {
+        // Use mock data
+        showStatus(`🔍 Searching for "${productName}" (Demo Mode)...`, 'loading');
+        try {
+            const ingredients = await searchWithMockAI(productName);
 
-    try {
-        // Call AI API based on provider
-        let ingredients;
-        if (config.provider === 'openai') {
-            ingredients = await searchWithOpenAI(productName, config.apiKey);
-        } else if (config.provider === 'anthropic') {
-            ingredients = await searchWithAnthropic(productName, config.apiKey);
-        } else if (config.provider === 'groq') {
-            ingredients = await searchWithGroq(productName, config.apiKey);
+            if (!ingredients || ingredients.length === 0) {
+                showStatus('❌ Product not in demo database. Try: Cetaphil, Drunk Elephant, Glossier, Kiehl\'s, or Clinique', 'error');
+                return;
+            }
+
+            showStatus(`✓ Found ${ingredients.length} ingredients! Analyzing...`, 'success');
+
+            // Analyze ingredients using our existing logic
+            const analysis = analyzeIngredientsList(ingredients);
+
+            // Display results
+            displayAIResults(productName, ingredients, analysis);
+
+        } catch (error) {
+            console.error('Demo search error:', error);
+            showStatus(`❌ Error: ${error.message}`, 'error');
         }
-
-        if (!ingredients || ingredients.length === 0) {
-            showStatus('❌ Could not find ingredients for this product', 'error');
+    } else {
+        // Use real AI APIs
+        const config = getAPIConfig();
+        if (!config) {
+            alert('Please configure your API key first! Click "API Configuration" above.');
             return;
         }
 
-        showStatus(`✓ Found ${ingredients.length} ingredients! Analyzing...`, 'success');
+        showStatus(`🔍 Searching for "${productName}" with AI...`, 'loading');
 
-        // Analyze ingredients using our existing logic
-        const analysis = analyzeIngredientsList(ingredients);
+        try {
+            // Call AI API based on provider
+            let ingredients;
+            if (config.provider === 'openai') {
+                ingredients = await searchWithOpenAI(productName, config.apiKey);
+            } else if (config.provider === 'anthropic') {
+                ingredients = await searchWithAnthropic(productName, config.apiKey);
+            } else if (config.provider === 'groq') {
+                ingredients = await searchWithGroq(productName, config.apiKey);
+            }
 
-        // Display results
-        displayAIResults(productName, ingredients, analysis);
+            if (!ingredients || ingredients.length === 0) {
+                showStatus('❌ Could not find ingredients for this product', 'error');
+                return;
+            }
 
-    } catch (error) {
-        console.error('AI search error:', error);
-        showStatus(`❌ Error: ${error.message}`, 'error');
+            showStatus(`✓ Found ${ingredients.length} ingredients! Analyzing...`, 'success');
+
+            // Analyze ingredients using our existing logic
+            const analysis = analyzeIngredientsList(ingredients);
+
+            // Display results
+            displayAIResults(productName, ingredients, analysis);
+
+        } catch (error) {
+            console.error('AI search error:', error);
+            showStatus(`❌ Error: ${error.message}. Try enabling Demo Mode instead!`, 'error');
+        }
     }
+}
+
+// Mock AI search for demo mode
+async function searchWithMockAI(productName) {
+    // Simulate network delay
+    return new Promise((resolve) => {
+        setTimeout(() => {
+            const query = productName.toLowerCase().trim();
+
+            // Mock database
+            const mockProducts = {
+                "cetaphil": ["Water", "Glycerin", "Caprylic/Capric Triglyceride", "Dimethicone", "Niacinamide", "Panthenol", "Tocopherol", "Ceramide NP"],
+                "drunk elephant": ["Water", "Propanediol", "Ascorbic Acid", "Glycerin", "Squalane", "Sodium Hyaluronate", "Tocopherol", "Ferulic Acid"],
+                "glossier": ["Water", "Glycerin", "Squalane", "Shea Butter", "Dimethicone", "Niacinamide", "Panthenol"],
+                "kiehl": ["Water", "Squalane", "Glycerin", "Dimethicone", "Pentylene Glycol", "Prunus Armeniaca", "Tocopherol"],
+                "clinique": ["Water", "Dimethicone", "Glycerin", "Squalane", "Hyaluronic Acid", "Aloe Vera", "Caffeine"]
+            };
+
+            // Search in mock database
+            for (const [brand, ingredients] of Object.entries(mockProducts)) {
+                if (query.includes(brand) || brand.includes(query.split(' ')[0])) {
+                    resolve(ingredients);
+                    return;
+                }
+            }
+
+            // Default safe ingredients if not found
+            resolve([]);
+        }, 1500); // Simulate API delay
+    });
 }
 
 async function searchWithOpenAI(productName, apiKey) {
     // Use CORS proxy for browser compatibility
-    const CORS_PROXY = 'https://corsproxy.io/?';
+    // Try allorigins as it's more reliable
     const API_URL = 'https://api.openai.com/v1/chat/completions';
+    const CORS_PROXY = `https://api.allorigins.win/raw?url=${encodeURIComponent(API_URL)}`;
 
-    const response = await fetch(CORS_PROXY + encodeURIComponent(API_URL), {
+    const response = await fetch(CORS_PROXY, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json',
