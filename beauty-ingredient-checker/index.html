@@ -51,7 +51,8 @@
         <!-- Tabs Navigation -->
         <div class="tabs">
             <button class="tab-button active" data-tab="ingredient-checker">Ingredient Checker</button>
-            <button class="tab-button" data-tab="product-search">Product Name Search</button>
+            <button class="tab-button" data-tab="ai-search">🤖 AI Product Search</button>
+            <button class="tab-button" data-tab="product-search">Database Search</button>
             <button class="tab-button" data-tab="safe-ingredients">Safe Ingredients</button>
             <button class="tab-button" data-tab="product-finder">Product Finder</button>
         </div>
@@ -68,6 +69,66 @@
             <div id="results" class="results-container" style="display: none;">
                 <h3>Analysis Results</h3>
                 <div id="resultsContent"></div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="ai-search">
+            <h2>🤖 AI-Powered Product Search</h2>
+            <p>Search for ANY beauty product online! AI will find the ingredients and analyze them for you.</p>
+
+            <!-- API Configuration Section -->
+            <div class="api-config-section">
+                <details>
+                    <summary>⚙️ API Configuration (Click to expand)</summary>
+                    <div class="api-config-content">
+                        <p><strong>To use AI search, you need an API key from one of these providers:</strong></p>
+                        <div class="api-options">
+                            <label>
+                                <input type="radio" name="aiProvider" value="openai" checked>
+                                OpenAI (GPT-4) - <a href="https://platform.openai.com/api-keys" target="_blank">Get API Key</a>
+                            </label>
+                            <label>
+                                <input type="radio" name="aiProvider" value="anthropic">
+                                Anthropic (Claude) - <a href="https://console.anthropic.com/" target="_blank">Get API Key</a>
+                            </label>
+                            <label>
+                                <input type="radio" name="aiProvider" value="groq">
+                                Groq (Fast & Free) - <a href="https://console.groq.com/" target="_blank">Get API Key</a>
+                            </label>
+                        </div>
+                        <div class="api-key-input">
+                            <input type="password" id="apiKeyInput" placeholder="Paste your API key here (stored locally in browser)">
+                            <button id="saveApiKeyButton" class="primary-button">Save API Key</button>
+                        </div>
+                        <p class="api-note">🔒 Your API key is stored securely in your browser only. We never send it to our servers.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- Product Search Section -->
+            <div class="search-box">
+                <input type="text" id="aiProductInput" placeholder="Example: Cetaphil Daily Facial Moisturizer, Drunk Elephant C-Firma, any product...">
+            </div>
+
+            <button id="aiSearchButton" class="primary-button">🔍 Search with AI</button>
+
+            <div id="aiSearchStatus" class="ai-status" style="display: none;"></div>
+
+            <div id="aiSearchResults" class="results-container" style="display: none;">
+                <h3>AI Analysis Results</h3>
+                <div id="aiSearchContent"></div>
+            </div>
+
+            <!-- Examples Section -->
+            <div class="examples-section">
+                <h3>Try These Examples:</h3>
+                <div class="example-buttons">
+                    <button class="example-btn" data-product="Cetaphil Daily Facial Moisturizer">Cetaphil Daily Facial Moisturizer</button>
+                    <button class="example-btn" data-product="Drunk Elephant C-Firma Day Serum">Drunk Elephant C-Firma</button>
+                    <button class="example-btn" data-product="Glossier Priming Moisturizer Rich">Glossier Priming Moisturizer</button>
+                    <button class="example-btn" data-product="Kiehl's Ultra Facial Cream">Kiehl's Ultra Facial Cream</button>
+                    <button class="example-btn" data-product="Clinique Moisture Surge">Clinique Moisture Surge</button>
+                </div>
             </div>
         </div>
 
@@ -159,6 +220,7 @@
 
     <script src="ingredients-data.js"></script>
     <script src="products-data.js"></script>
+    <script src="ai-search.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

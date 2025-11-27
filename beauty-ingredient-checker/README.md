@@ -4,10 +4,12 @@ A comprehensive web application designed to help people with acne-prone skin ide
 
 ## Overview
 
-This app provides three main features:
+This app provides five powerful features:
 1. **Ingredient Checker** - Analyze product ingredient lists for comedogenic ingredients
-2. **Safe Ingredients List** - Browse safe ingredients with low comedogenic ratings
-3. **Product Finder** - Discover beauty products that won't cause breakouts
+2. **🤖 AI Product Search** - NEW! Use AI to search for ANY product online and get instant ingredient analysis
+3. **Database Search** - Search products in our curated database with safety scores
+4. **Safe Ingredients List** - Browse 100+ safe ingredients with low comedogenic ratings
+5. **Product Finder** - Discover recommended beauty products that won't cause breakouts
 
 ## What are Comedogenic Ingredients?
 
@@ -34,7 +36,33 @@ Comedogenic ingredients are substances that can clog pores and potentially cause
 3. Click "Check Ingredients"
 4. Review the detailed analysis
 
-### 2. Safe Ingredients List
+### 2. 🤖 AI Product Search (NEW!)
+- Search for **ANY** beauty product online, not just ones in our database
+- AI automatically finds and extracts the complete ingredient list
+- Get instant safety score (0-100) and detailed analysis
+- Works with popular and obscure products alike
+
+**Supported AI Providers:**
+- OpenAI (GPT-4) - Most accurate
+- Anthropic (Claude) - Most intelligent
+- Groq (Mixtral) - Fast & FREE!
+
+**How to use:**
+1. Click "⚙️ API Configuration" and get a free API key from [Groq](https://console.groq.com/)
+2. Paste your API key and click "Save"
+3. Type any product name (e.g., "Cetaphil Daily Moisturizer")
+4. Click "🔍 Search with AI"
+5. Get complete analysis in seconds!
+
+📖 **[Read the Full AI Setup Guide →](AI-SETUP-GUIDE.md)**
+
+### 3. Database Search
+- Search products from our curated database of 25+ popular items
+- Click any product name for instant analysis
+- See detailed safety scores and ingredient breakdowns
+- Filter by brand or product name
+
+### 4. Safe Ingredients List
 - Browse 100+ skincare ingredients
 - Filter by comedogenic rating (0, 1, or 2)
 - Search by ingredient name
@@ -47,7 +75,7 @@ Comedogenic ingredients are substances that can clog pores and potentially cause
 - Glycerin (Rating 0) - Excellent humectant
 - Squalane (Rating 0) - Lightweight moisturizer
 
-### 3. Product Finder
+### 5. Product Finder
 - Discover safe beauty products for acne-prone skin
 - Filter by category (moisturizers, cleansers, serums, sunscreens, makeup)
 - Exclude specific ingredients you want to avoid

@@ -19,6 +19,7 @@ const avoidButtons = document.querySelectorAll('.avoid-btn');
 document.addEventListener('DOMContentLoaded', function() {
     setupTabs();
     setupIngredientChecker();
+    setupAISearch();
     setupProductNameSearch();
     setupSafeIngredientsList();
     setupProductFinder();
