@@ -51,6 +51,7 @@
         <!-- Tabs Navigation -->
         <div class="tabs">
             <button class="tab-button active" data-tab="ingredient-checker">Ingredient Checker</button>
+            <button class="tab-button" data-tab="product-search">Product Name Search</button>
             <button class="tab-button" data-tab="safe-ingredients">Safe Ingredients</button>
             <button class="tab-button" data-tab="product-finder">Product Finder</button>
         </div>
@@ -67,6 +68,28 @@
             <div id="results" class="results-container" style="display: none;">
                 <h3>Analysis Results</h3>
                 <div id="resultsContent"></div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="product-search">
+            <h2>Search Product by Name</h2>
+            <p>Enter a product name from our database to see its full ingredient analysis and safety score:</p>
+
+            <div class="search-box">
+                <input type="text" id="productNameInput" placeholder="Example: CeraVe Moisturizing Cream, Neutrogena Hydro Boost...">
+            </div>
+
+            <button id="searchProductButton" class="primary-button">Analyze Product</button>
+
+            <div id="productSearchResults" class="results-container" style="display: none;">
+                <h3>Product Analysis</h3>
+                <div id="productSearchContent"></div>
+            </div>
+
+            <div class="mt-20">
+                <h3>Available Products in Database:</h3>
+                <p style="color: #666; font-size: 0.9em; margin-bottom: 15px;">Click any product name to analyze it:</p>
+                <div id="productListQuick" class="product-quick-list"></div>
             </div>
         </div>
 

@@ -19,12 +19,14 @@ const avoidButtons = document.querySelectorAll('.avoid-btn');
 document.addEventListener('DOMContentLoaded', function() {
     setupTabs();
     setupIngredientChecker();
+    setupProductNameSearch();
     setupSafeIngredientsList();
     setupProductFinder();
 
     // Initial render
     displaySafeIngredients();
     displayProducts();
+    displayProductQuickList();
 });
 
 // Tab switching functionality
@@ -187,6 +189,253 @@ function createIngredientResultCard(ingredient, type) {
             </div>
         </div>
     `;
+}
+
+// Product Name Search functionality
+function setupProductNameSearch() {
+    const searchButton = document.getElementById('searchProductButton');
+    const productNameInput = document.getElementById('productNameInput');
+
+    searchButton.addEventListener('click', () => {
+        searchProductByName(productNameInput.value);
+    });
+
+    // Allow Enter key to search
+    productNameInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            searchProductByName(productNameInput.value);
+        }
+    });
+}
+
+function displayProductQuickList() {
+    const productListQuick = document.getElementById('productListQuick');
+
+    // Get all products and sort by name
+    const allProducts = [...productsDatabase].sort((a, b) => a.name.localeCompare(b.name));
+
+    productListQuick.innerHTML = '';
+
+    allProducts.forEach(product => {
+        const button = document.createElement('button');
+        button.className = 'product-quick-btn';
+        button.textContent = product.name;
+        button.addEventListener('click', () => {
+            document.getElementById('productNameInput').value = product.name;
+            searchProductByName(product.name);
+            // Scroll to results
+            document.getElementById('productSearchResults').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+        productListQuick.appendChild(button);
+    });
+}
+
+function searchProductByName(productName) {
+    const resultsDiv = document.getElementById('productSearchResults');
+    const resultsContent = document.getElementById('productSearchContent');
+
+    if (!productName.trim()) {
+        alert('Please enter a product name!');
+        return;
+    }
+
+    // Search for product (case-insensitive, partial match)
+    const query = productName.toLowerCase().trim();
+    const product = productsDatabase.find(p =>
+        p.name.toLowerCase().includes(query) ||
+        query.includes(p.name.toLowerCase())
+    );
+
+    if (!product) {
+        resultsContent.innerHTML = `
+            <div style="text-align: center; padding: 30px;">
+                <h3 style="color: #ef4444;">Product Not Found</h3>
+                <p style="color: #666;">We couldn't find "${productName}" in our database.</p>
+                <p style="color: #666; margin-top: 10px;">Please try another product name or check the list below.</p>
+            </div>
+        `;
+        resultsDiv.style.display = 'block';
+        return;
+    }
+
+    // Analyze product ingredients
+    const analysis = analyzeProductIngredients(product);
+
+    // Display results
+    displayProductAnalysis(product, analysis);
+    resultsDiv.style.display = 'block';
+}
+
+function analyzeProductIngredients(product) {
+    const results = {
+        safe: [],
+        caution: [],
+        warning: [],
+        unknown: [],
+        totalRating: 0,
+        averageRating: 0,
+        maxRating: 0
+    };
+
+    product.keyIngredients.forEach(ingredientName => {
+        const ingredient = getIngredient(ingredientName);
+
+        if (ingredient) {
+            results.totalRating += ingredient.rating;
+            results.maxRating = Math.max(results.maxRating, ingredient.rating);
+
+            if (ingredient.rating <= 1) {
+                results.safe.push(ingredient);
+            } else if (ingredient.rating === 2) {
+                results.caution.push(ingredient);
+            } else {
+                results.warning.push(ingredient);
+            }
+        } else {
+            results.unknown.push(ingredientName);
+        }
+    });
+
+    const knownIngredients = results.safe.length + results.caution.length + results.warning.length;
+    results.averageRating = knownIngredients > 0 ? (results.totalRating / knownIngredients) : 0;
+
+    return results;
+}
+
+function displayProductAnalysis(product, analysis) {
+    const resultsContent = document.getElementById('productSearchContent');
+
+    // Calculate safety score (0-100)
+    const safetyScore = calculateSafetyScore(analysis);
+    const scoreClass = getScoreClass(safetyScore);
+    const verdict = getVerdict(safetyScore, analysis.maxRating);
+
+    const totalIngredients = product.keyIngredients.length;
+
+    const scoreHTML = `
+        <div class="product-score-card">
+            <h3>${product.name}</h3>
+            <div class="product-brand-name">${product.brand} - ${product.category}</div>
+
+            <div class="score-display">
+                <div class="score-circle ${scoreClass}">
+                    <div class="score-number">${safetyScore}</div>
+                    <div class="score-label">Safety Score</div>
+                </div>
+
+                <div class="score-details">
+                    <div class="score-stat">
+                        <span class="score-stat-label">Safe Ingredients (0-1)</span>
+                        <span class="score-stat-value">${analysis.safe.length}/${totalIngredients}</span>
+                    </div>
+                    <div class="score-stat">
+                        <span class="score-stat-label">Moderate Ingredients (2)</span>
+                        <span class="score-stat-value">${analysis.caution.length}/${totalIngredients}</span>
+                    </div>
+                    <div class="score-stat">
+                        <span class="score-stat-label">High Risk Ingredients (3-5)</span>
+                        <span class="score-stat-value">${analysis.warning.length}/${totalIngredients}</span>
+                    </div>
+                    <div class="score-stat">
+                        <span class="score-stat-label">Average Rating</span>
+                        <span class="score-stat-value">${analysis.averageRating.toFixed(1)}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="verdict-box">
+                <h4>Verdict</h4>
+                <p>${verdict}</p>
+            </div>
+        </div>
+    `;
+
+    resultsContent.innerHTML = scoreHTML;
+
+    // Add ingredient breakdown
+    const breakdownHTML = `
+        <div class="ingredient-breakdown">
+            <h4>Ingredient Breakdown</h4>
+    `;
+
+    resultsContent.innerHTML += breakdownHTML;
+
+    // Safe ingredients
+    if (analysis.safe.length > 0) {
+        resultsContent.innerHTML += '<h4 style="color: #10b981; margin-top: 20px;">✓ Safe Ingredients (Rating 0-1)</h4>';
+        analysis.safe.forEach(ingredient => {
+            resultsContent.innerHTML += createIngredientResultCard(ingredient, 'safe');
+        });
+    }
+
+    // Caution ingredients
+    if (analysis.caution.length > 0) {
+        resultsContent.innerHTML += '<h4 style="color: #eab308; margin-top: 20px;">⚠ Moderate Ingredients (Rating 2)</h4>';
+        analysis.caution.forEach(ingredient => {
+            resultsContent.innerHTML += createIngredientResultCard(ingredient, 'caution');
+        });
+    }
+
+    // Warning ingredients
+    if (analysis.warning.length > 0) {
+        resultsContent.innerHTML += '<h4 style="color: #ef4444; margin-top: 20px;">⚠ High Risk Ingredients (Rating 3-5)</h4>';
+        analysis.warning.forEach(ingredient => {
+            resultsContent.innerHTML += createIngredientResultCard(ingredient, 'warning');
+        });
+    }
+
+    // Unknown ingredients
+    if (analysis.unknown.length > 0) {
+        resultsContent.innerHTML += '<h4 style="color: #666; margin-top: 20px;">? Unknown Ingredients</h4>';
+        analysis.unknown.forEach(ingredientName => {
+            resultsContent.innerHTML += `
+                <div class="ingredient-result">
+                    <div>
+                        <div class="ingredient-name">${ingredientName}</div>
+                        <div class="ingredient-info">Not in database</div>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    resultsContent.innerHTML += '</div>';
+}
+
+function calculateSafetyScore(analysis) {
+    const total = analysis.safe.length + analysis.caution.length + analysis.warning.length;
+    if (total === 0) return 0;
+
+    // Weight the ingredients: safe=100, caution=60, warning=0
+    const weightedScore = (
+        (analysis.safe.length * 100) +
+        (analysis.caution.length * 60) +
+        (analysis.warning.length * 0)
+    ) / total;
+
+    return Math.round(weightedScore);
+}
+
+function getScoreClass(score) {
+    if (score >= 90) return 'excellent';
+    if (score >= 75) return 'good';
+    if (score >= 50) return 'fair';
+    if (score >= 25) return 'poor';
+    return 'bad';
+}
+
+function getVerdict(score, maxRating) {
+    if (score >= 90 && maxRating <= 1) {
+        return '✓ Excellent choice for acne-prone skin! All ingredients are safe and non-comedogenic.';
+    } else if (score >= 75) {
+        return '✓ Good choice for acne-prone skin. Mostly safe ingredients with minimal risk.';
+    } else if (score >= 50) {
+        return '⚠ Fair choice. Contains some moderately comedogenic ingredients. May work for some people but monitor your skin.';
+    } else if (score >= 25) {
+        return '⚠ Proceed with caution. Contains several comedogenic ingredients that may cause breakouts.';
+    } else {
+        return '✗ Not recommended for acne-prone skin. Contains multiple highly comedogenic ingredients.';
+    }
 }
 
 // Safe Ingredients List functionality
