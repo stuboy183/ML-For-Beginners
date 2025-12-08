@@ -45,7 +45,7 @@ Comedogenic ingredients are substances that can clog pores and potentially cause
 **Supported AI Providers:**
 - OpenAI (GPT-4) - Most accurate
 - Anthropic (Claude) - Most intelligent
-- Groq (Mixtral) - Fast & FREE!
+- Groq (Llama 3.1) - Fast & FREE!
 
 **How to use:**
 1. Click "⚙️ API Configuration" and get a free API key from [Groq](https://console.groq.com/)
@@ -98,6 +98,8 @@ Comedogenic ingredients are substances that can clog pores and potentially cause
 - **HTML5** - Semantic structure
 - **CSS3** - Modern, responsive design with gradients and animations
 - **Vanilla JavaScript** - No dependencies, pure JS
+- **Netlify Functions** - Serverless backend for AI API calls (eliminates CORS errors)
+- **AI Integration** - OpenAI, Anthropic, and Groq support
 - **Data-Driven** - Comprehensive ingredient and product databases
 
 ## File Structure
@@ -107,9 +109,17 @@ beauty-ingredient-checker/
 ├── index.html              # Main HTML structure
 ├── styles.css              # Comprehensive styling
 ├── app.js                  # Application logic
+├── ai-search.js            # AI product search functionality
 ├── ingredients-data.js     # Ingredient database (100+ ingredients)
 ├── products-data.js        # Product database (25+ products)
-└── README.md              # Documentation
+├── netlify.toml            # Netlify deployment configuration
+├── package.json            # Dependencies for serverless functions
+├── netlify/
+│   └── functions/
+│       └── search-product.js  # Serverless backend for AI API calls
+├── README.md              # Documentation
+├── AI-SETUP-GUIDE.md      # AI provider setup guide
+└── DEPLOYMENT-GUIDE.md    # Deployment instructions
 ```
 
 ## How to Use
@@ -139,6 +149,42 @@ beauty-ingredient-checker/
    - Filter by category dropdown
    - Click on ingredient buttons to exclude them
    - Browse recommended products
+
+## 🚀 Deployment
+
+Want to deploy this app online with full AI functionality? **No more CORS errors!**
+
+The app now includes a **serverless backend** using Netlify Functions that eliminates CORS issues when calling AI APIs.
+
+### Quick Deploy to Netlify
+
+1. Push your code to GitHub
+2. Sign up for free at [netlify.com](https://www.netlify.com/)
+3. Deploy from your GitHub repository
+4. Your app will be live with working AI search!
+
+📖 **[Read the Complete Deployment Guide →](DEPLOYMENT-GUIDE.md)**
+
+The deployment guide includes:
+- Step-by-step Netlify deployment instructions
+- How to get free API keys for AI providers
+- Testing guide for Demo Mode and real AI
+- Troubleshooting tips
+- Custom domain setup
+
+### Local Development
+
+For local testing with Netlify Functions:
+```bash
+# Install Netlify CLI
+npm install -g netlify-cli
+
+# Run locally with functions
+cd beauty-ingredient-checker
+netlify dev
+```
+
+The app will run at `http://localhost:8888` with full backend support.
 
 ## Ingredients to Avoid for Acne-Prone Skin
 
