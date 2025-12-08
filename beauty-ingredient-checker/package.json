@@ -1,0 +1,26 @@
+{
+  "name": "beauty-ingredient-checker",
+  "version": "1.0.0",
+  "description": "Beauty Ingredient Checker - Safe skincare for acne-prone skin",
+  "main": "index.html",
+  "scripts": {
+    "dev": "netlify dev",
+    "build": "echo 'No build step required - static site'",
+    "deploy": "netlify deploy --prod"
+  },
+  "keywords": [
+    "beauty",
+    "skincare",
+    "acne",
+    "ingredients",
+    "comedogenic"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "node-fetch": "^2.7.0"
+  },
+  "devDependencies": {
+    "netlify-cli": "^17.0.0"
+  }
+}

@@ -192,38 +192,24 @@ async function searchWithMockAI(productName) {
 }
 
 async function searchWithOpenAI(productName, apiKey) {
-    // Use CORS proxy for browser compatibility
-    // Try allorigins as it's more reliable
-    const API_URL = 'https://api.openai.com/v1/chat/completions';
-    const CORS_PROXY = `https://api.allorigins.win/raw?url=${encodeURIComponent(API_URL)}`;
-
-    const response = await fetch(CORS_PROXY, {
+    // Call the serverless backend function
+    const response = await fetch('/.netlify/functions/search-product', {
         method: 'POST',
         headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${apiKey}`
+            'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-            model: 'gpt-4o-mini',
-            messages: [
-                {
-                    role: 'system',
-                    content: 'You are a beauty product expert. When given a product name, search your knowledge base and return ONLY the ingredient list as a JSON object. Format: {"ingredients": ["ingredient1", "ingredient2"]}. If you cannot find the product, return {"ingredients": []}.'
-                },
-                {
-                    role: 'user',
-                    content: `Find the complete ingredient list for: ${productName}`
-                }
-            ],
-            temperature: 0.3
+            productName: productName,
+            provider: 'openai',
+            apiKey: apiKey
         })
     });
 
     if (!response.ok) {
-        let errorMsg = 'OpenAI API error';
+        let errorMsg = 'OpenAI search failed';
         try {
             const error = await response.json();
-            errorMsg = error.error?.message || errorMsg;
+            errorMsg = error.error || errorMsg;
         } catch (e) {
             errorMsg = `HTTP ${response.status}: ${response.statusText}`;
         }
@@ -231,52 +217,28 @@ async function searchWithOpenAI(productName, apiKey) {
     }
 
     const data = await response.json();
-    const content = data.choices[0].message.content;
-
-    // Parse JSON response
-    try {
-        const parsed = JSON.parse(content);
-        return parsed.ingredients || [];
-    } catch (e) {
-        // Fallback: try to extract ingredients from text
-        console.warn('JSON parse failed, trying text extraction');
-        return [];
-    }
+    return data.ingredients || [];
 }
 
 async function searchWithAnthropic(productName, apiKey) {
-    // Use CORS proxy for browser compatibility
-    const CORS_PROXY = 'https://corsproxy.io/?';
-    const API_URL = 'https://api.anthropic.com/v1/messages';
-
-    const response = await fetch(CORS_PROXY + encodeURIComponent(API_URL), {
+    // Call the serverless backend function
+    const response = await fetch('/.netlify/functions/search-product', {
         method: 'POST',
         headers: {
-            'Content-Type': 'application/json',
-            'x-api-key': apiKey,
-            'anthropic-version': '2023-06-01'
+            'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-            model: 'claude-3-5-sonnet-20241022',
-            max_tokens: 1024,
-            messages: [
-                {
-                    role: 'user',
-                    content: `Find the complete ingredient list for this beauty product: ${productName}
-
-Return ONLY a JSON object with format: {"ingredients": ["ingredient1", "ingredient2", ...]}
-
-If you cannot find the product, return: {"ingredients": []}`
-                }
-            ]
+            productName: productName,
+            provider: 'anthropic',
+            apiKey: apiKey
         })
     });
 
     if (!response.ok) {
-        let errorMsg = 'Anthropic API error';
+        let errorMsg = 'Anthropic search failed';
         try {
             const error = await response.json();
-            errorMsg = error.error?.message || errorMsg;
+            errorMsg = error.error || errorMsg;
         } catch (e) {
             errorMsg = `HTTP ${response.status}: ${response.statusText}`;
         }
@@ -284,55 +246,28 @@ If you cannot find the product, return: {"ingredients": []}`
     }
 
     const data = await response.json();
-    const content = data.content[0].text;
-
-    // Extract JSON from the response
-    const jsonMatch = content.match(/\{[\s\S]*\}/);
-    if (jsonMatch) {
-        try {
-            const parsed = JSON.parse(jsonMatch[0]);
-            return parsed.ingredients || [];
-        } catch (e) {
-            console.warn('JSON parse failed for Anthropic response');
-            return [];
-        }
-    }
-
-    return [];
+    return data.ingredients || [];
 }
 
 async function searchWithGroq(productName, apiKey) {
-    // Use CORS proxy for browser compatibility
-    const CORS_PROXY = 'https://corsproxy.io/?';
-    const API_URL = 'https://api.groq.com/openai/v1/chat/completions';
-
-    const response = await fetch(CORS_PROXY + encodeURIComponent(API_URL), {
+    // Call the serverless backend function
+    const response = await fetch('/.netlify/functions/search-product', {
         method: 'POST',
         headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${apiKey}`
+            'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-            model: 'llama-3.1-70b-versatile',
-            messages: [
-                {
-                    role: 'system',
-                    content: 'You are a beauty product expert. When given a product name, return ONLY the ingredient list as a JSON object with format: {"ingredients": ["ingredient1", "ingredient2", ...]}. If you cannot find the product, return {"ingredients": []}.'
-                },
-                {
-                    role: 'user',
-                    content: `Find the complete ingredient list for: ${productName}`
-                }
-            ],
-            temperature: 0.3
+            productName: productName,
+            provider: 'groq',
+            apiKey: apiKey
         })
     });
 
     if (!response.ok) {
-        let errorMsg = 'Groq API error';
+        let errorMsg = 'Groq search failed';
         try {
             const error = await response.json();
-            errorMsg = error.error?.message || errorMsg;
+            errorMsg = error.error || errorMsg;
         } catch (e) {
             errorMsg = `HTTP ${response.status}: ${response.statusText}`;
         }
@@ -340,21 +275,7 @@ async function searchWithGroq(productName, apiKey) {
     }
 
     const data = await response.json();
-    const content = data.choices[0].message.content;
-
-    // Extract JSON from the response
-    const jsonMatch = content.match(/\{[\s\S]*\}/);
-    if (jsonMatch) {
-        try {
-            const parsed = JSON.parse(jsonMatch[0]);
-            return parsed.ingredients || [];
-        } catch (e) {
-            console.warn('JSON parse failed for Groq response');
-            return [];
-        }
-    }
-
-    return [];
+    return data.ingredients || [];
 }
 
 function analyzeIngredientsList(ingredientsList) {
