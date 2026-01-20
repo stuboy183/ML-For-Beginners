@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beauty Ingredient Checker - Safe Skincare for Acne-Prone Skin</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Beauty Ingredient Checker</h1>
+            <p class="tagline">Find safe skincare products that won't cause breakouts</p>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Info Section -->
+        <section class="info-section">
+            <h2>What are Comedogenic Ingredients?</h2>
+            <p>Comedogenic ingredients are substances that can clog pores and potentially cause acne breakouts.
+               The comedogenic scale rates ingredients from 0-5:</p>
+            <div class="rating-guide">
+                <div class="rating-item">
+                    <span class="rating-badge rating-0">0</span>
+                    <span>Won't clog pores</span>
+                </div>
+                <div class="rating-item">
+                    <span class="rating-badge rating-1">1</span>
+                    <span>Low chance</span>
+                </div>
+                <div class="rating-item">
+                    <span class="rating-badge rating-2">2</span>
+                    <span>Moderately low</span>
+                </div>
+                <div class="rating-item">
+                    <span class="rating-badge rating-3">3</span>
+                    <span>Moderate</span>
+                </div>
+                <div class="rating-item">
+                    <span class="rating-badge rating-4">4</span>
+                    <span>Fairly high</span>
+                </div>
+                <div class="rating-item">
+                    <span class="rating-badge rating-5">5</span>
+                    <span>High chance</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tabs Navigation -->
+        <div class="tabs">
+            <button class="tab-button active" data-tab="ingredient-checker">Ingredient Checker</button>
+            <button class="tab-button" data-tab="ai-search">🤖 AI Product Search</button>
+            <button class="tab-button" data-tab="product-search">Database Search</button>
+            <button class="tab-button" data-tab="safe-ingredients">Safe Ingredients</button>
+            <button class="tab-button" data-tab="product-finder">Product Finder</button>
+        </div>
+
+        <!-- Tab Contents -->
+        <div class="tab-content active" id="ingredient-checker">
+            <h2>Check Your Product Ingredients</h2>
+            <p>Paste your product's ingredient list below to check for comedogenic ingredients:</p>
+
+            <textarea id="ingredientInput" placeholder="Example: Water, Glycerin, Coconut Oil, Cocoa Butter, Mineral Oil..."></textarea>
+
+            <button id="checkButton" class="primary-button">Check Ingredients</button>
+
+            <div id="results" class="results-container" style="display: none;">
+                <h3>Analysis Results</h3>
+                <div id="resultsContent"></div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="ai-search">
+            <h2>🤖 AI-Powered Product Search</h2>
+            <p>Search for ANY beauty product online! AI will find the ingredients and analyze them for you.</p>
+
+            <!-- Demo Mode Toggle -->
+            <div class="demo-mode-toggle">
+                <label class="switch">
+                    <input type="checkbox" id="demoModeToggle" checked>
+                    <span class="slider"></span>
+                </label>
+                <span class="toggle-label">
+                    <strong>Demo Mode</strong> (No API key needed - uses sample data)
+                </span>
+                <p class="demo-note">💡 Toggle OFF to use real AI with your API key</p>
+            </div>
+
+            <!-- API Configuration Section -->
+            <div class="api-config-section">
+                <details>
+                    <summary>⚙️ API Configuration (Click to expand)</summary>
+                    <div class="api-config-content">
+                        <p><strong>To use AI search, you need an API key from one of these providers:</strong></p>
+                        <div class="api-options">
+                            <label>
+                                <input type="radio" name="aiProvider" value="openai" checked>
+                                OpenAI (GPT-4) - <a href="https://platform.openai.com/api-keys" target="_blank">Get API Key</a>
+                            </label>
+                            <label>
+                                <input type="radio" name="aiProvider" value="anthropic">
+                                Anthropic (Claude) - <a href="https://console.anthropic.com/" target="_blank">Get API Key</a>
+                            </label>
+                            <label>
+                                <input type="radio" name="aiProvider" value="groq">
+                                Groq (Fast & Free) - <a href="https://console.groq.com/" target="_blank">Get API Key</a>
+                            </label>
+                        </div>
+                        <div class="api-key-input">
+                            <input type="password" id="apiKeyInput" placeholder="Paste your API key here (stored locally in browser)">
+                            <button id="saveApiKeyButton" class="primary-button">Save API Key</button>
+                        </div>
+                        <p class="api-note">🔒 Your API key is stored securely in your browser only. We never send it to our servers.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- Product Search Section -->
+            <div class="search-box">
+                <input type="text" id="aiProductInput" placeholder="Example: Cetaphil Daily Facial Moisturizer, Drunk Elephant C-Firma, any product...">
+            </div>
+
+            <button id="aiSearchButton" class="primary-button">🔍 Search with AI</button>
+
+            <div id="aiSearchStatus" class="ai-status" style="display: none;"></div>
+
+            <div id="aiSearchResults" class="results-container" style="display: none;">
+                <h3>AI Analysis Results</h3>
+                <div id="aiSearchContent"></div>
+            </div>
+
+            <!-- Examples Section -->
+            <div class="examples-section">
+                <h3>Try These Examples:</h3>
+                <div class="example-buttons">
+                    <button class="example-btn" data-product="Cetaphil Daily Facial Moisturizer">Cetaphil Daily Facial Moisturizer</button>
+                    <button class="example-btn" data-product="Drunk Elephant C-Firma Day Serum">Drunk Elephant C-Firma</button>
+                    <button class="example-btn" data-product="Glossier Priming Moisturizer Rich">Glossier Priming Moisturizer</button>
+                    <button class="example-btn" data-product="Kiehl's Ultra Facial Cream">Kiehl's Ultra Facial Cream</button>
+                    <button class="example-btn" data-product="Clinique Moisture Surge">Clinique Moisture Surge</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="product-search">
+            <h2>Search Product by Name</h2>
+            <p>Enter a product name from our database to see its full ingredient analysis and safety score:</p>
+
+            <div class="search-box">
+                <input type="text" id="productNameInput" placeholder="Example: CeraVe Moisturizing Cream, Neutrogena Hydro Boost...">
+            </div>
+
+            <button id="searchProductButton" class="primary-button">Analyze Product</button>
+
+            <div id="productSearchResults" class="results-container" style="display: none;">
+                <h3>Product Analysis</h3>
+                <div id="productSearchContent"></div>
+            </div>
+
+            <div class="mt-20">
+                <h3>Available Products in Database:</h3>
+                <p style="color: #666; font-size: 0.9em; margin-bottom: 15px;">Click any product name to analyze it:</p>
+                <div id="productListQuick" class="product-quick-list"></div>
+            </div>
+        </div>
+
+        <div class="tab-content" id="safe-ingredients">
+            <h2>Safe Ingredients List</h2>
+            <p>Browse ingredients that are safe for acne-prone skin (rating 0-2):</p>
+
+            <div class="search-box">
+                <input type="text" id="ingredientSearch" placeholder="Search ingredients...">
+            </div>
+
+            <div class="filter-options">
+                <label>
+                    <input type="checkbox" id="filterRating0" checked> Rating 0 (Safe)
+                </label>
+                <label>
+                    <input type="checkbox" id="filterRating1" checked> Rating 1 (Low)
+                </label>
+                <label>
+                    <input type="checkbox" id="filterRating2" checked> Rating 2 (Moderate-Low)
+                </label>
+            </div>
+
+            <div id="safeIngredientsList" class="ingredients-grid"></div>
+        </div>
+
+        <div class="tab-content" id="product-finder">
+            <h2>Find Safe Products</h2>
+            <p>Discover beauty products that are safe for acne-prone skin:</p>
+
+            <div class="search-box">
+                <input type="text" id="productSearch" placeholder="Search products...">
+            </div>
+
+            <div class="filter-options">
+                <label>Filter by category:</label>
+                <select id="categoryFilter">
+                    <option value="all">All Products</option>
+                    <option value="moisturizer">Moisturizers</option>
+                    <option value="cleanser">Cleansers</option>
+                    <option value="serum">Serums</option>
+                    <option value="sunscreen">Sunscreens</option>
+                    <option value="makeup">Makeup</option>
+                </select>
+            </div>
+
+            <div class="filter-options">
+                <label>Ingredients to avoid:</label>
+                <div id="avoidIngredientsContainer">
+                    <button class="avoid-btn" data-ingredient="coconut oil">Coconut Oil</button>
+                    <button class="avoid-btn" data-ingredient="cocoa butter">Cocoa Butter</button>
+                    <button class="avoid-btn" data-ingredient="isopropyl myristate">Isopropyl Myristate</button>
+                    <button class="avoid-btn" data-ingredient="mineral oil">Mineral Oil</button>
+                </div>
+            </div>
+
+            <div id="productsList" class="products-grid"></div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>Disclaimer: This tool is for educational purposes. Always patch test new products and consult with a dermatologist for personalized advice.</p>
+            <p>Part of the ML-For-Beginners curriculum - Real-World Applications</p>
+        </div>
+    </footer>
+
+    <script src="ingredients-data.js"></script>
+    <script src="products-data.js"></script>
+    <script src="ai-search.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
